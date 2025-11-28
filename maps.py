@@ -32,7 +32,7 @@ from random import randrange
 #Map filenames.
 
 map_files = []
-map_tile = ['X.png', 'I.png', 'L.png', 'T.png', 'O.png', 'null.png']
+map_tile = ['X.png', 'I.png', 'L.png', 'T.png', 'O.png', 'null.png', 'asphalt.png', 'ice.png', 'mud.png']
 
 #Map to tile.
 crossing = 0
@@ -41,6 +41,9 @@ turn     = 2
 split    = 3
 deadend  = 4
 null     = 5
+asphalt  = 6
+ice      = 7
+mud      = 8
 
 #tilemap.
 map_1 = [
@@ -69,6 +72,23 @@ map_1_rot = [
           [0,0,2,1,3,0,0,2,1,3],
           [2,2,1,2,1,1,2,1,1,3]
             ]
+
+
+def get_ground_type(tile_x, tile_y):
+    """Get the ground type at the specified tile coordinates"""
+    if tile_x < 0 or tile_x >= 10 or tile_y < 0 or tile_y >= 10:
+        return 'asphalt'  # Default to asphalt if out of bounds
+    
+    tile_type = map_1[tile_y][tile_x]
+    
+    if tile_type == asphalt:
+        return 'asphalt'
+    elif tile_type == ice:
+        return 'ice'
+    elif tile_type == mud:
+        return 'mud'
+    else:
+        return 'asphalt'  # Default to asphalt for other tile types
 
 
 class Map(pygame.sprite.Sprite):
