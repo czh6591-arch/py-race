@@ -23,8 +23,9 @@
 #Camera module will keep track of sprite offset.
 
 import os, sys, pygame, random, array, gamemode
-import direction,  bounds, timeout, menu
+import direction,  bounds, timeout, menu, ai
 from pygame.locals import *
+import math
 
 #Import game modules.
 from loader import load_image
@@ -42,6 +43,18 @@ def main():
     clock = pygame.time.Clock()
     running = True
     font = pygame.font.Font(None, 24)
+    
+    # Initialize UI font
+    ui_font = pygame.font.SysFont(None, 36)
+
+    # Player stats
+    player_speed = 0
+    player_durability = 100
+    player_rank = 1
+    skill_cooldown = 0
+
+    # AI distance warning
+    ai_distance_warning = False
     car = player.Player()
     cam = camera.Camera()
     target = gamemode.Finish()
@@ -49,6 +62,11 @@ def main():
     time_alert = timeout.Alert()
     info = menu.Alert()
     pointer = direction.Tracker(int(CENTER_W * 2), int(CENTER_H * 2))
+    
+    # Create AI cars
+    ai_cars = []
+    ai_cars.append(ai.AICar('aggressive'))
+    ai_cars.append(ai.AICar('adaptive'))
 #create sprite groups.
     map_s     = pygame.sprite.Group()
     player_s  = pygame.sprite.Group()
@@ -124,6 +142,44 @@ def main():
 
         cam.set_pos(car.x, car.y)
 
+        # Update player stats
+        player_speed = int(car.speed)
+        player_durability = max(0, player_durability - 0.1)  # Example durability decrease
+        
+        # Update skill cooldown
+        if skill_cooldown > 0:
+            skill_cooldown -= 1
+        
+        # Check AI distance warning
+        ai_distance_warning = False
+        for ai_car in ai_cars:
+            distance = math.hypot(car.x - ai_car.x, car.y - ai_car.y)
+            if distance < 200:
+                ai_distance_warning = True
+                break
+        
+        # Update UI
+        # Draw speed
+        speed_text = ui_font.render(f"Speed: {player_speed} km/h", True, (255, 255, 255))
+        screen.blit(speed_text, (10, 10))
+        
+        # Draw durability
+        durability_text = ui_font.render(f"Durability: {int(player_durability)}%", True, (255, 255, 255))
+        screen.blit(durability_text, (10, 50))
+        
+        # Draw rank
+        rank_text = ui_font.render(f"Rank: {player_rank}", True, (255, 255, 255))
+        screen.blit(rank_text, (10, 90))
+        
+        # Draw skill cooldown
+        cooldown_text = ui_font.render(f"Skill Cooldown: {skill_cooldown}", True, (255, 255, 255))
+        screen.blit(cooldown_text, (10, 130))
+        
+        # Draw AI distance warning
+        if ai_distance_warning:
+            warning_text = ui_font.render("WARNING: AI CAR NEARBY!", True, (255, 0, 0))
+            screen.blit(warning_text, (10, 170))
+
 #Show text data.
         text_fps = font.render('FPS: ' + str(int(clock.get_fps())), 1, (224, 16, 16))
         textpos_fps = text_fps.get_rect(centery=25, centerx=60)
@@ -162,6 +218,11 @@ def main():
 
         pointer_s.update(car.x + CENTER_W, car.y + CENTER_H, target.x, target.y)
         pointer_s.draw(screen)
+
+        # Update and draw AI cars
+        for ai_car in ai_cars:
+            ai_car.update(car.x + CENTER_W, car.y + CENTER_H)
+            ai_car.draw(screen, cam.x, cam.y)
 
 #Conditional renders.
         if (bounds.breaking(car.x+CENTER_W, car.y+CENTER_H) == True):

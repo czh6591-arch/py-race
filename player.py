@@ -23,7 +23,7 @@
 #Camera module will keep track of sprite offset.
 
 #Player module, the car.
-import os, sys, pygame, math, maps
+import os, sys, pygame, math, maps, physics
 from pygame.locals import *
 from random import randint
 from loader import load_image
@@ -72,6 +72,9 @@ class Player(pygame.sprite.Sprite):
         self.softening = 0.04
         self.steering = 1.60
         self.tracks = False
+        self.steerleft = False
+        self.steerright = False
+        self.physics = physics.CarPhysics(self)
 #Reset the car.
     def reset(self):
         self.x =  int(pygame.display.Info().current_w /2)
@@ -123,6 +126,7 @@ class Player(pygame.sprite.Sprite):
 
 #Steer.
     def steerleft(self):
+        self.steerleft = True
         self.dir = self.dir+self.steering
         if self.dir > 360:
             self.dir = 0
@@ -132,6 +136,7 @@ class Player(pygame.sprite.Sprite):
 
 #Steer.
     def steerright(self):
+        self.steerright = True
         self.dir = self.dir-self.steering
         if self.dir < 0:
             self.dir = 360
@@ -141,9 +146,12 @@ class Player(pygame.sprite.Sprite):
 
 #fix this function 
     def update(self, last_x, last_y):
+        self.physics.update()
         self.x = self.x + self.speed * math.cos(math.radians(270-self.dir))
         self.y = self.y + self.speed * math.sin(math.radians(270-self.dir))
         self.reset_tracks()
+        self.steerleft = False
+        self.steerright = False
         
 
 
